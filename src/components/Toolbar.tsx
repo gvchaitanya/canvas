@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useCanvasStore } from "@/store/canvasStore";
 import { ToolType } from "@/types/canvas";
 import { handleImageFile } from "@/tools/imageTool";
+import { exportCanvasToPng } from "@/engine/renderer";
 import ColorPicker from "./ColorPicker";
 import {
   MousePointer2,
@@ -17,6 +18,7 @@ import {
   ImageIcon,
   Trash2,
   XCircle,
+  Download,
 } from "lucide-react";
 
 const TOOLS: { type: ToolType; icon: React.ElementType; label: string; shortcut: string }[] = [
@@ -139,6 +141,19 @@ export default function Toolbar() {
         title="Delete selected (Del)"
       >
         <Trash2 size={18} />
+      </button>
+
+      {/* Export PNG */}
+      <button
+        onClick={() => {
+          const elements = useCanvasStore.getState().elements;
+          if (elements.length === 0) return;
+          exportCanvasToPng(elements);
+        }}
+        className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
+        title="Export as PNG"
+      >
+        <Download size={18} />
       </button>
 
       {/* Clear canvas */}

@@ -317,4 +317,64 @@ function drawGrid(
   ctx.restore();
 }
 
+export function exportCanvasToPng(elements: CanvasElement[]): void {
+  if (elements.length === 0) return;
+
+  const padding = 40;
+
+  // Compute bounding box of all elements in canvas space
+  let minX = Infinity,
+    minY = Infinity,
+    maxX = -Infinity,
+    maxY = -Infinity;
+
+  for (const el of elements) {
+    const bounds = getElementBounds(el);
+    const left = el.position.x + bounds.x;
+    const top = el.position.y + bounds.y;
+    const right = left + bounds.w;
+    const bottom = top + bounds.h;
+    minX = Math.min(minX, left);
+    minY = Math.min(minY, top);
+    maxX = Math.max(maxX, right);
+    maxY = Math.max(maxY, bottom);
+  }
+
+  const width = maxX - minX + padding * 2;
+  const height = maxY - minY + padding * 2;
+
+  // Create offscreen canvas
+  const offscreen = document.createElement("canvas");
+  const dpr = window.devicePixelRatio || 1;
+  offscreen.width = width * dpr;
+  offscreen.height = height * dpr;
+
+  const ctx = offscreen.getContext("2d");
+  if (!ctx) return;
+
+  // White background
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, width, height);
+
+  // Translate so all elements are offset into view
+  ctx.setTransform(dpr, 0, 0, dpr, (padding - minX) * dpr, (padding - minY) * dpr);
+
+  // Draw all elements without selection
+  for (const el of elements) {
+    drawElement(ctx, el, false, 1);
+  }
+
+  // Trigger download
+  offscreen.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "canvas-export.png";
+    a.click();
+    URL.revokeObjectURL(url);
+  }, "image/png");
+}
+
 export { getElementBounds };
